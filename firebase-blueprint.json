@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's Adaptify profile, routine preferences, and private identity metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name shown in greetings and profile."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's verified email address (strictly owner-readable PII)."
+        },
+        "primaryGoal": {
+          "type": "string",
+          "description": "Primary daily routine goal."
+        },
+        "preferredStartTime": {
+          "type": "string",
+          "description": "Preferred routine window start time (HH:mm)."
+        },
+        "preferredEndTime": {
+          "type": "string",
+          "description": "Preferred routine window end time (HH:mm)."
+        },
+        "defaultEnergyLevel": {
+          "type": "string",
+          "enum": ["HIGH", "MODERATE", "LOW", "VERY_LOW"],
+          "description": "Default baseline energy level."
+        },
+        "currentFocus": {
+          "type": "string",
+          "description": "Selected focus area (e.g., Student, Work)."
+        },
+        "quickGoalFocus": {
+          "type": "string",
+          "description": "Short goal label from onboarding."
+        },
+        "usualStartTime": {
+          "type": "string",
+          "description": "Formatted usual start time."
+        },
+        "usualEndTime": {
+          "type": "string",
+          "description": "Formatted usual end time."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["LIGHT", "DARK", "SYSTEM"],
+          "description": "Selected UI theme preference."
+        },
+        "remindersEnabled": {
+          "type": "boolean",
+          "description": "Whether daily routine reminders are enabled."
+        },
+        "routineReminderTime": {
+          "type": "string",
+          "description": "Reminder trigger time (HH:mm)."
+        },
+        "activityRemindersEnabled": {
+          "type": "boolean",
+          "description": "Whether activity-level cues are enabled."
+        },
+        "autoSuggestMinimumMode": {
+          "type": "boolean",
+          "description": "Whether low-energy minimum mode suggestions are enabled."
+        },
+        "defaultAvailableMinutes": {
+          "type": "integer",
+          "description": "Default available time budget in minutes."
+        },
+        "calmTapBestScore": {
+          "type": "integer",
+          "description": "Best score achieved in Calm Tap mini-game."
+        },
+        "memoryEchoBestLevel": {
+          "type": "integer",
+          "description": "Best level reached in Memory Echo mini-game."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether the user has completed onboarding."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "primaryGoal",
+        "preferredStartTime",
+        "preferredEndTime",
+        "defaultEnergyLevel",
+        "currentFocus",
+        "quickGoalFocus",
+        "usualStartTime",
+        "usualEndTime",
+        "themeMode",
+        "remindersEnabled",
+        "routineReminderTime",
+        "activityRemindersEnabled",
+        "autoSuggestMinimumMode",
+        "defaultAvailableMinutes",
+        "calmTapBestScore",
+        "memoryEchoBestLevel",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncedRoutine": {
+      "title": "SyncedRoutine",
+      "description": "User's adaptive routine with its Normal, Shorter, and Minimum Flow versions and activities.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Routine title."
+        },
+        "goal": {
+          "type": "string",
+          "description": "Routine goal description."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Scheduled start time (HH:mm)."
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Scheduled end time (HH:mm)."
+        },
+        "preferredDaysCsv": {
+          "type": "string",
+          "description": "Comma-separated preferred weekdays."
+        },
+        "activeVersionType": {
+          "type": "string",
+          "enum": ["NORMAL", "SHORTER", "MINIMUM"],
+          "description": "Active routine version type."
+        },
+        "activeToday": {
+          "type": "boolean",
+          "description": "Whether this routine is active today."
+        },
+        "versions": {
+          "type": "array",
+          "description": "Bounded list (<= 5) of version metadata maps."
+        },
+        "activities": {
+          "type": "array",
+          "description": "Bounded list (<= 60) of routine activity maps."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "goal",
+        "startTime",
+        "endTime",
+        "preferredDaysCsv",
+        "activeVersionType",
+        "activeToday",
+        "versions",
+        "activities",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LifeRuleItem": {
+      "title": "LifeRuleItem",
+      "description": "Personal schedule boundary rule owned by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "text": {
+          "type": "string",
+          "description": "Rule boundary text."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the boundary rule is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "text",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores each authenticated user's Adaptify profile, preferences, and private PII strictly scoped to owner."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": {
+        "$ref": "#/entities/SyncedRoutine"
+      },
+      "description": "User-scoped subcollection of personal adaptive routines."
+    },
+    "/users/{userId}/lifeRules/{ruleId}": {
+      "schema": {
+        "$ref": "#/entities/LifeRuleItem"
+      },
+      "description": "User-scoped subcollection of My Life Rules schedule boundaries."
+    }
+  }
+}

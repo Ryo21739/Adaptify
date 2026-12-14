@@ -1,0 +1,201 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: deny all unmatched paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidEnergy(val) {
+      return val in ['HIGH', 'MODERATE', 'LOW', 'VERY_LOW'];
+    }
+
+    function isValidTheme(val) {
+      return val in ['LIGHT', 'DARK', 'SYSTEM'];
+    }
+
+    function isValidVersionType(val) {
+      return val in ['NORMAL', 'SHORTER', 'MINIMUM'];
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.primaryGoal is string && data.primaryGoal.size() <= 240 &&
+             data.preferredStartTime is string && data.preferredStartTime.size() <= 20 &&
+             data.preferredEndTime is string && data.preferredEndTime.size() <= 20 &&
+             data.defaultEnergyLevel is string && isValidEnergy(data.defaultEnergyLevel) &&
+             data.currentFocus is string && data.currentFocus.size() <= 80 &&
+             data.quickGoalFocus is string && data.quickGoalFocus.size() <= 120 &&
+             data.usualStartTime is string && data.usualStartTime.size() <= 20 &&
+             data.usualEndTime is string && data.usualEndTime.size() <= 20 &&
+             data.themeMode is string && isValidTheme(data.themeMode) &&
+             data.remindersEnabled is bool &&
+             data.routineReminderTime is string && data.routineReminderTime.size() <= 16 &&
+             data.activityRemindersEnabled is bool &&
+             data.autoSuggestMinimumMode is bool &&
+             data.defaultAvailableMinutes is int && data.defaultAvailableMinutes >= 10 && data.defaultAvailableMinutes <= 480 &&
+             data.calmTapBestScore is int && data.calmTapBestScore >= 0 && data.calmTapBestScore <= 1000000 &&
+             data.memoryEchoBestLevel is int && data.memoryEchoBestLevel >= 0 && data.memoryEchoBestLevel <= 10000 &&
+             data.onboardingCompleted is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoutine(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.goal is string && data.goal.size() <= 300 &&
+             data.startTime is string && data.startTime.size() <= 16 &&
+             data.endTime is string && data.endTime.size() <= 16 &&
+             data.preferredDaysCsv is string && data.preferredDaysCsv.size() <= 40 &&
+             data.activeVersionType is string && isValidVersionType(data.activeVersionType) &&
+             data.activeToday is bool &&
+             data.versions is list && data.versions.size() <= 5 &&
+             (data.versions.size() == 0 || data.versions[0] is map) &&
+             data.activities is list && data.activities.size() <= 60 &&
+             (data.activities.size() == 0 || data.activities[0] is map) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLifeRule(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 160 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      // Strictly owner-only read (protects PII such as email and personal preferences)
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'primaryGoal', 'preferredStartTime',
+                         'preferredEndTime', 'defaultEnergyLevel', 'currentFocus',
+                         'quickGoalFocus', 'usualStartTime', 'usualEndTime', 'themeMode',
+                         'remindersEnabled', 'routineReminderTime', 'activityRemindersEnabled',
+                         'autoSuggestMinimumMode', 'defaultAvailableMinutes', 'calmTapBestScore',
+                         'memoryEchoBestLevel', 'onboardingCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'primaryGoal', 'preferredStartTime',
+                         'preferredEndTime', 'defaultEnergyLevel', 'currentFocus',
+                         'quickGoalFocus', 'usualStartTime', 'usualEndTime', 'themeMode',
+                         'remindersEnabled', 'routineReminderTime', 'activityRemindersEnabled',
+                         'autoSuggestMinimumMode', 'defaultAvailableMinutes', 'calmTapBestScore',
+                         'memoryEchoBestLevel', 'onboardingCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'primaryGoal', 'preferredStartTime',
+                         'preferredEndTime', 'defaultEnergyLevel', 'currentFocus',
+                         'quickGoalFocus', 'usualStartTime', 'usualEndTime', 'themeMode',
+                         'remindersEnabled', 'routineReminderTime', 'activityRemindersEnabled',
+                         'autoSuggestMinimumMode', 'defaultAvailableMinutes', 'calmTapBestScore',
+                         'memoryEchoBestLevel', 'onboardingCompleted', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /routines/{routineId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(routineId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(routineId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'goal', 'startTime', 'endTime',
+                           'preferredDaysCsv', 'activeVersionType', 'activeToday',
+                           'versions', 'activities', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'goal', 'startTime', 'endTime',
+                           'preferredDaysCsv', 'activeVersionType', 'activeToday',
+                           'versions', 'activities', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidRoutine(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(routineId) &&
+                         isValidRoutine(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'goal', 'startTime', 'endTime',
+                           'preferredDaysCsv', 'activeVersionType', 'activeToday',
+                           'versions', 'activities', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(routineId);
+      }
+
+      match /lifeRules/{ruleId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(ruleId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(ruleId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'text', 'active', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'text', 'active', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidLifeRule(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(ruleId) &&
+                         isValidLifeRule(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'text', 'active', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(ruleId);
+      }
+    }
+  }
+}

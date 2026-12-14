@@ -1,0 +1,6 @@
+{
+  "name": "Adaptify",
+  "description": "AI-powered flexible routine management app that adapts your daily schedule to real-life energy, time, and unexpected changes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

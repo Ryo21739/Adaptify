@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Adaptify</string>
+    <string name="tagline">Your routine should adapt to your life, not force your life to adapt to your routine.</string>
+    <string name="demo_mode_notice">Demo Mode — Live Gemini AI requires Firebase AI Logic. Showing realistic adaptive sample schedule.</string>
+    <string name="notification_channel_id">adaptify_reminders</string>
+    <string name="notification_channel_name">Routine Reminders</string>
+    <string name="notification_channel_description">Gentle, customizable reminders for your scheduled routines and activities.</string>
+    <string name="security_channel_id">adaptify_security_alerts</string>
+    <string name="security_channel_name">Security Alerts</string>
+    <string name="security_channel_description">Important account security notifications such as password changes and new sign-ins.</string>
+    <string name="timer_ongoing_channel_id">adaptify_routine_timer_ongoing</string>
+    <string name="timer_ongoing_channel_name">Active Routine Timer</string>
+    <string name="timer_ongoing_channel_description">Shows your live running routine countdown even when the screen is off.</string>
+    <string name="timer_done_channel_id">adaptify_routine_timer_done</string>
+    <string name="timer_done_channel_name">Routine Timer Completed</string>
+    <string name="timer_done_channel_description">Alerts you with sound and vibration when your routine timer finishes.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_routines">Routines</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_profile">Profile</string>
+    <string name="action_adjust_my_day">Adjust My Day</string>
+    <string name="action_start_routine">Start Routine</string>
+    <string name="action_minimum_mode">Minimum Effort Mode</string>
+    <string name="action_view_progress">View Progress</string>
+    <string name="action_generate_routine">Generate My Routine</string>
+    <string name="action_start_minimum_routine">Start Minimum Routine</string>
+    <string name="action_apply_this_routine">Apply This Routine</string>
+</resources>
